@@ -236,6 +236,11 @@
 .region-bar::-webkit-scrollbar {
   display: none;
 }
+@media (max-width: 1260px) {
+  .region-bar {
+    display: none;
+  }
+}
 .region-pill {
   height: 26px;
   padding: 0 7px;
@@ -779,11 +784,13 @@
   overflow: hidden;
 }
 .cctv-frame > img,
-.cctv-frame > video {
+.cctv-frame > video,
+.cctv-frame > iframe {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  border: 0;
   background: #060b10;
 }
 .cctv-sat-stage {

@@ -41,6 +41,172 @@ export const CAM_CATEGORY_LABELS = {
 // Curated real-world featured & live-feed cameras (Indonesia + Global)
 // Live image / HLS / public portal endpoints included where publicly open
 const FEATURED_CAMERAS = [
+  // === PRIORITY #3: VERIFIED 24/7 PUBLIC LIVE BROADCASTS (YOUTUBE / EARTHCAM / NASA / VOLCANO / AIRPORT) ===
+  // Indonesia 24/7 Live Streams (4 verified oEmbed 200 OK)
+  {
+    id: 'ID-YT-MERAPI1', name: 'Mount Merapi Live Cam — Volcano Eruption Monitor', city: 'Sleman / Yogyakarta', region: 'DI Yogyakarta', country: 'Indonesia', iso: 'ID',
+    lat: -7.5407, lon: 110.4457, cat: 5, status: 'online', source: 'Janur Merapi (24/7 YouTube Live)',
+    azimuth: 350, road: 'Merapi South-West Flank Watch', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'q63lbqCzliQ',
+    imageUrl: 'https://i.ytimg.com/vi/q63lbqCzliQ/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=q63lbqCzliQ',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'ID-YT-MERAPI2', name: 'Mount Merapi 4K Ultra HD 24/7 Watch', city: 'Magelang / Sleman', region: 'Central Java / DIY', country: 'Indonesia', iso: 'ID',
+    lat: -7.5520, lon: 110.4310, cat: 5, status: 'online', source: 'afarTV (24/7 YouTube Live)',
+    azimuth: 20, road: 'Mount Merapi Dome & Pyroclastic Corridor', resolution: '3840x2160', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'EyjE15NkVbU',
+    imageUrl: 'https://i.ytimg.com/vi/EyjE15NkVbU/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=EyjE15NkVbU',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'ID-YT-SEMERU', name: 'Mount Semeru Volcano Watch (Multi-Cam)', city: 'Lumajang', region: 'East Java', country: 'Indonesia', iso: 'ID',
+    lat: -8.1077, lon: 112.9224, cat: 5, status: 'online', source: 'afarTV (24/7 YouTube Live)',
+    azimuth: 315, road: 'Semeru Summit & Besuk Kobokan', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: '4BYVcI2Ow8Y',
+    imageUrl: 'https://i.ytimg.com/vi/4BYVcI2Ow8Y/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=4BYVcI2Ow8Y',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'ID-YT-BALI', name: 'Bali — Bukit Jimbaran 4K Panorama Live Webcam', city: 'Badung', region: 'Bali', country: 'Indonesia', iso: 'ID',
+    lat: -8.7918, lon: 115.1628, cat: 5, status: 'online', source: 'Bali Weather Live (24/7 YouTube)',
+    azimuth: 355, road: 'Jimbaran Bay & Ngurah Rai Approach', resolution: '3840x2160', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'L1duJDAqbJY',
+    imageUrl: 'https://i.ytimg.com/vi/L1duJDAqbJY/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=L1duJDAqbJY',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  // Global Iconic 24/7 Live Streams (14 verified oEmbed 200 OK)
+  {
+    id: 'US-YT-TIMES1', name: 'EarthCam Live — Times Square North 4K', city: 'New York', region: 'New York', country: 'United States', iso: 'US',
+    lat: 40.7580, lon: -73.9855, cat: 4, status: 'online', source: 'EarthCam (24/7 YouTube Live)',
+    azimuth: 20, road: 'Broadway & 7th Ave, Midtown', resolution: '3840x2160', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'ZxCeWQ3Lcig',
+    imageUrl: 'https://i.ytimg.com/vi/ZxCeWQ3Lcig/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=ZxCeWQ3Lcig',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'US-YT-TIMES2', name: 'EarthCam Live — Times Square Crossroads', city: 'New York', region: 'New York', country: 'United States', iso: 'US',
+    lat: 40.7573, lon: -73.9859, cat: 4, status: 'online', source: 'EarthCam (24/7 YouTube Live)',
+    azimuth: 195, road: '46th St Crossroads, Manhattan', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'KHy_n-EMWY8',
+    imageUrl: 'https://i.ytimg.com/vi/KHy_n-EMWY8/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=KHy_n-EMWY8',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'JP-YT-SHIBUYA', name: 'Shibuya Scramble Crossing Live Camera (ANNnewsCH)', city: 'Tokyo', region: 'Tokyo', country: 'Japan', iso: 'JP',
+    lat: 35.6595, lon: 139.7004, cat: 0, status: 'online', source: 'ANNnewsCH (24/7 YouTube Live)',
+    azimuth: 215, road: 'Shibuya Ekimae Scramble Crossing', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: '5B4LmH4JbnY',
+    imageUrl: 'https://i.ytimg.com/vi/5B4LmH4JbnY/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=5B4LmH4JbnY',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'JP-YT-KABUKI', name: 'Tokyo Shinjuku — Kabukicho Crossing 24H Live', city: 'Tokyo', region: 'Tokyo', country: 'Japan', iso: 'JP',
+    lat: 35.6938, lon: 139.7034, cat: 0, status: 'online', source: 'Teikei Live (24/7 YouTube)',
+    azimuth: 180, road: 'Yasukuni-dori / Kabukicho', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'ErHJBXTmm2Q',
+    imageUrl: 'https://i.ytimg.com/vi/ErHJBXTmm2Q/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=ErHJBXTmm2Q',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'JP-YT-SHINJUKU5', name: 'Tokyo Shinjuku — 5-Chome Intersection 4K Live', city: 'Tokyo', region: 'Tokyo', country: 'Japan', iso: 'JP',
+    lat: 35.6914, lon: 139.7068, cat: 0, status: 'online', source: 'Teikei Live (24/7 YouTube)',
+    azimuth: 260, road: 'Shinjuku 5-Chome Crossing', resolution: '3840x2160', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'gTO_FJzv70k',
+    imageUrl: 'https://i.ytimg.com/vi/gTO_FJzv70k/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=gTO_FJzv70k',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'JP-YT-OGUARD', name: 'Tokyo Shinjuku — O-Guard Intersection Live', city: 'Tokyo', region: 'Tokyo', country: 'Japan', iso: 'JP',
+    lat: 35.6931, lon: 139.6996, cat: 0, status: 'online', source: 'Shinjuku Live Ch (24/7 YouTube)',
+    azimuth: 120, road: 'Shinjuku O-Guard Arterial', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: '6dp-bvQ7RWo',
+    imageUrl: 'https://i.ytimg.com/vi/6dp-bvQ7RWo/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=6dp-bvQ7RWo',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'GB-YT-ABBEY', name: 'EarthCam Live — Abbey Road Crossing', city: 'London', region: 'Greater London', country: 'United Kingdom', iso: 'GB',
+    lat: 51.5320, lon: -0.1774, cat: 0, status: 'online', source: 'EarthCam (24/7 YouTube Live)',
+    azimuth: 140, road: 'Abbey Road / Grove End Rd, St John\'s Wood', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'zMCea32gpmg',
+    imageUrl: 'https://i.ytimg.com/vi/zMCea32gpmg/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=zMCea32gpmg',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'GB-YT-THAMES', name: 'London Bridge & River Thames 4K Live', city: 'London', region: 'Greater London', country: 'United Kingdom', iso: 'GB',
+    lat: 51.5079, lon: -0.0877, cat: 2, status: 'online', source: 'Beach Life Cams (24/7 YouTube)',
+    azimuth: 90, road: 'River Thames / Golden Hinde', resolution: '3840x2160', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'P-NlDyi02LM',
+    imageUrl: 'https://i.ytimg.com/vi/P-NlDyi02LM/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=P-NlDyi02LM',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'IT-YT-VENICE1', name: 'Venice — Grand Canal Live Cam', city: 'Venice', region: 'Veneto', country: 'Italy', iso: 'IT',
+    lat: 45.4371, lon: 12.3326, cat: 2, status: 'online', source: 'World Cams (24/7 YouTube Live)',
+    azimuth: 190, road: 'Canal Grande Waterway', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'WUphkO4YveU',
+    imageUrl: 'https://i.ytimg.com/vi/WUphkO4YveU/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=WUphkO4YveU',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'IT-YT-VENICE2', name: 'Venice — Grand Canal Ca\' Angeli Live', city: 'Venice', region: 'Veneto', country: 'Italy', iso: 'IT',
+    lat: 45.4362, lon: 12.3318, cat: 2, status: 'online', source: 'I Love You Venice (24/7 YouTube)',
+    azimuth: 65, road: 'San Polo / Grand Canal', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'aaJT8y3zfWs',
+    imageUrl: 'https://i.ytimg.com/vi/aaJT8y3zfWs/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=aaJT8y3zfWs',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'US-YT-LAX', name: 'LAX Airport Live — Runways & Plane Spotting', city: 'Los Angeles', region: 'California', country: 'United States', iso: 'US',
+    lat: 33.9416, lon: -118.4085, cat: 3, status: 'online', source: 'Plane Spotting Live (24/7 YouTube)',
+    azimuth: 250, road: 'KLAX North Complex 24R/24L', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'mFco2wYikdA',
+    imageUrl: 'https://i.ytimg.com/vi/mFco2wYikdA/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=mFco2wYikdA',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'US-YT-LAS', name: 'Harry Reid Las Vegas Airport 26R/26L Live', city: 'Las Vegas', region: 'Nevada', country: 'United States', iso: 'US',
+    lat: 36.0840, lon: -115.1537, cat: 3, status: 'online', source: 'Flightradar24 (24/7 YouTube Live)',
+    azimuth: 260, road: 'KLAS Runway 26R/26L', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'V7_orOtu-oo',
+    imageUrl: 'https://i.ytimg.com/vi/V7_orOtu-oo/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=V7_orOtu-oo',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'US-YT-KILAUEA', name: 'Kilauea Volcano Watch (Multi-Cam Live)', city: 'Hawaii Volcanoes NP', region: 'Hawaii', country: 'United States', iso: 'US',
+    lat: 19.4069, lon: -155.2834, cat: 5, status: 'online', source: 'afarTV (24/7 YouTube Live)',
+    azimuth: 220, road: 'Halemaʻumaʻu Crater Rim', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: 'FVdmnpJ2kM0',
+    imageUrl: 'https://i.ytimg.com/vi/FVdmnpJ2kM0/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=FVdmnpJ2kM0',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+  {
+    id: 'ORBIT-YT-ISS', name: 'NASA ISS — Official Live Earth from Space', city: 'Low Earth Orbit', region: 'ISS Orbital Feed', country: 'International', iso: 'GL',
+    lat: 0.0000, lon: 108.0000, cat: 5, status: 'online', source: 'NASA (24/7 YouTube Live)',
+    azimuth: 0, road: '408 km Altitude Orbital Track', resolution: '1920x1080', fps: 30,
+    feedType: 'youtube', sourceGroup: 'broadcast', youtubeId: '-7rurBIgjgw',
+    imageUrl: 'https://i.ytimg.com/vi/-7rurBIgjgw/hqdefault_live.jpg',
+    portalUrl: 'https://www.youtube.com/watch?v=-7rurBIgjgw',
+    verified: true, hasDirectFeed: true, isLiveExternal: true
+  },
+
   // === INDONESIA FEATURED & ATCS CORRIDORS ===
   {
     id: 'ID-JKT-0001', name: 'Bundaran HI — Jl. M.H. Thamrin', city: 'Jakarta Pusat', region: 'DKI Jakarta', country: 'Indonesia', iso: 'ID',
@@ -428,14 +594,27 @@ const GLOBAL_CAMERA_HUBS = [
 class CameraIndexEngine {
   constructor() {
     this.featured = [];
-    this.liveExternal = []; // Real-time ingested Singapore LTA & Finland Digitraffic cameras
+    this.externalGroups = new Map(); // groupKey -> camera[]
+    this.groupSources = new Map();   // groupKey -> string[]
+    this.sourceHealth = new Map();   // sourceId -> { id, label, group, status, count, latencyMs }
+    this.liveExternal = []; // Merged live external feeds across DOT, Open Data, Windy
     this.hubMeta = GLOBAL_CAMERA_HUBS;
+
+    const ytCount = FEATURED_CAMERAS.filter(c => c.sourceGroup === 'broadcast').length;
+    this.sourceHealth.set('broadcast_yt', {
+      id: 'broadcast_yt',
+      label: '24/7 Public Live Broadcasts (YouTube / EarthCam / NASA)',
+      group: 'broadcast',
+      status: 'live',
+      count: ytCount,
+      latencyMs: 0,
+    });
 
     // Count total cameras
     let hubTotal = 0;
     for (const h of this.hubMeta) hubTotal += h[7];
     this.featuredCount = FEATURED_CAMERAS.length;
-    this.totalIndexed = hubTotal + this.featuredCount; // 215,420+
+    this.totalIndexed = hubTotal + this.featuredCount; // 215,480+
 
     // TypedArrays for ultra-fast spatial queries across 215k+ nodes (~3.6 MB)
     this.lats = new Float32Array(this.totalIndexed);
@@ -455,11 +634,12 @@ class CameraIndexEngine {
     this.stats = {
       total: this.totalIndexed,
       indonesia: 0,
-      liveFeeds: FEATURED_CAMERAS.length,
+      liveFeeds: FEATURED_CAMERAS.filter(c => c.hasDirectFeed || c.youtubeId || c.mp4Url || c.hlsUrl || c.imageUrl).length,
       online: 0,
       byCategory: [0, 0, 0, 0, 0, 0],
       lastLiveSync: null,
-      liveSources: [],
+      liveSources: [`24/7 Live Broadcasts (${FEATURED_CAMERAS.filter(c => c.sourceGroup === 'broadcast').length})`],
+      sourceHealth: Array.from(this.sourceHealth.values()),
     };
 
     this._buildIndex();
@@ -543,9 +723,11 @@ class CameraIndexEngine {
    * - Singapore LTA (api.data.gov.sg/v1/transport/traffic-images)
    * - Finland Fintraffic Digitraffic (tie.digitraffic.fi/api/weathercam/v1/stations)
    */
-  async syncLiveFeeds() {
+  async syncLiveFeeds(config = {}) {
     const liveItems = [];
     const activeSources = [];
+    const health = [];
+    const tNow = () => Date.now();
 
     // 1. Singapore LTA live traffic snapshots (right next to Batam / Selat Malaka!)
     try {
@@ -749,31 +931,386 @@ class CameraIndexEngine {
     }
 
     if (liveItems.length > 0) {
-      this.liveExternal = liveItems;
-      this.stats.liveFeeds = this.featured.length + liveItems.length;
-      this.stats.total = this.totalIndexed + liveItems.length;
-      this.stats.lastLiveSync = new Date().toISOString();
-      this.stats.liveSources = activeSources;
+      this.applyExternalLive({ cameras: liveItems, activeSources, sourceGroup: 'dot', health });
     }
-    return { synced: liveItems.length, sources: activeSources };
+
+    // 5. Priority #4 Open Data North America (Austin Socrata, Calgary Socrata, Toronto CKAN, Ottawa, Oregon & Iowa ArcGIS)
+    const naItems = [];
+    const naSources = [];
+    const naHealth = [];
+    const pushHealth = (arr, id, label, group, status, count, startedAt) => {
+      arr.push({ id, label, group, status, count, latencyMs: Math.max(0, tNow() - startedAt) });
+    };
+
+    const naTasks = [
+      (async () => {
+        const s = tNow();
+        try {
+          const res = await fetch('https://data.austintexas.gov/resource/b4k4-adkb.json?camera_status=TURNED_ON&$limit=120', { signal: AbortSignal.timeout(5500) });
+          if (!res.ok) throw new Error(res.status);
+          const rows = await res.json();
+          let n = 0;
+          for (const c of rows || []) {
+            const coords = c.location?.coordinates;
+            if (!Array.isArray(coords) || coords.length < 2 || !c.screenshot_address) continue;
+            naItems.push({
+              id: `US-AUS-${c.camera_id}`,
+              name: `Austin DOT — ${(c.location_name || c.camera_id).trim()}`,
+              city: 'Austin', region: 'Texas', country: 'United States', iso: 'US',
+              lat: Number(coords[1]), lon: Number(coords[0]), cat: 0, category: 'traffic',
+              status: 'online', source: 'Austin Open Data (Socrata)', sourceGroup: 'opendata_na',
+              azimuth: 0, road: (c.primary_st || c.location_name || '').trim(), resolution: '640x480', fps: 1,
+              feedType: 'live_image', imageUrl: c.screenshot_address,
+              portalUrl: 'https://data.austintexas.gov/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) naSources.push(`Austin Socrata (${n})`);
+          pushHealth(naHealth, 'austin_socrata', 'Austin TX Traffic Cameras (Socrata)', 'opendata_na', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(naHealth, 'austin_socrata', 'Austin TX Traffic Cameras (Socrata)', 'opendata_na', 'offline', 0, s);
+        }
+      })(),
+      (async () => {
+        const s = tNow();
+        try {
+          const res = await fetch('https://data.calgary.ca/resource/k7p9-kppz.json?$limit=100', { signal: AbortSignal.timeout(5500) });
+          if (!res.ok) throw new Error(res.status);
+          const rows = await res.json();
+          let n = 0;
+          for (const c of rows || []) {
+            const coords = c.point?.coordinates;
+            const img = c.camera_url?.url;
+            if (!Array.isArray(coords) || coords.length < 2 || !img) continue;
+            naItems.push({
+              id: `CA-CGY-${n}-${Math.round(coords[0] * 1000)}`,
+              name: `Calgary — ${(c.camera_location || 'Traffic Cam').trim()}`,
+              city: 'Calgary', region: 'Alberta', country: 'Canada', iso: 'CA',
+              lat: Number(coords[1]), lon: Number(coords[0]), cat: 0, category: 'traffic',
+              status: 'online', source: 'Open Calgary (Socrata)', sourceGroup: 'opendata_na',
+              azimuth: 0, road: (c.camera_location || '').trim(), resolution: '1280x720', fps: 1,
+              feedType: 'live_image', imageUrl: img,
+              portalUrl: 'https://data.calgary.ca/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) naSources.push(`Calgary Socrata (${n})`);
+          pushHealth(naHealth, 'calgary_socrata', 'Calgary AB Traffic Cameras (Socrata)', 'opendata_na', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(naHealth, 'calgary_socrata', 'Calgary AB Traffic Cameras (Socrata)', 'opendata_na', 'offline', 0, s);
+        }
+      })(),
+      (async () => {
+        const s = tNow();
+        try {
+          const res = await fetch('https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/a3309088-5fd4-4d34-8297-77c8301840ac/resource/4a568300-c7f8-496d-b150-dff6f5dc6d4f/download/traffic-camera-list-4326.geojson', { signal: AbortSignal.timeout(6000) });
+          if (!res.ok) throw new Error(res.status);
+          const json = await res.json();
+          const feats = json?.features || [];
+          const step = Math.max(1, Math.floor(feats.length / 100));
+          let n = 0;
+          for (let i = 0; i < feats.length && n < 100; i += step) {
+            const f = feats[i];
+            const p = f?.properties || {};
+            const c = f?.geometry?.type === 'MultiPoint' ? f.geometry.coordinates?.[0] : f?.geometry?.coordinates;
+            if (!Array.isArray(c) || c.length < 2 || !p.IMAGEURL) continue;
+            naItems.push({
+              id: `CA-TOR-${p.REC_ID || i}`,
+              name: `Toronto — ${p.MAINROAD || 'Road'} / ${p.CROSSROAD || ''}`.trim(),
+              city: 'Toronto', region: 'Ontario', country: 'Canada', iso: 'CA',
+              lat: Number(c[1]), lon: Number(c[0]), cat: 0, category: 'traffic',
+              status: 'online', source: 'Toronto Open Data (CKAN)', sourceGroup: 'opendata_na',
+              azimuth: 0, road: `${p.MAINROAD || ''} & ${p.CROSSROAD || ''}`.trim(), resolution: '640x480', fps: 1,
+              feedType: 'live_image', imageUrl: p.IMAGEURL,
+              portalUrl: 'https://open.toronto.ca/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) naSources.push(`Toronto CKAN (${n})`);
+          pushHealth(naHealth, 'toronto_ckan', 'Toronto ON Traffic Cameras (CKAN)', 'opendata_na', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(naHealth, 'toronto_ckan', 'Toronto ON Traffic Cameras (CKAN)', 'opendata_na', 'offline', 0, s);
+        }
+      })(),
+      (async () => {
+        const s = tNow();
+        try {
+          const res = await fetch('https://traffic.ottawa.ca/map/service/camera/all', { signal: AbortSignal.timeout(5500) });
+          if (!res.ok) throw new Error(res.status);
+          const json = await res.json();
+          const list = json?.cameras || [];
+          const step = Math.max(1, Math.floor(list.length / 80));
+          let n = 0;
+          for (let i = 0; i < list.length && n < 80; i += step) {
+            const c = list[i];
+            if (typeof c?.latitude !== 'number' || typeof c?.longitude !== 'number' || !c?.id) continue;
+            naItems.push({
+              id: `CA-OTT-${c.id}`,
+              name: `Ottawa — ${c.name || `Cam ${c.camera_number || c.id}`}`,
+              city: 'Ottawa', region: 'Ontario', country: 'Canada', iso: 'CA',
+              lat: Number(c.latitude), lon: Number(c.longitude), cat: 0, category: 'traffic',
+              status: 'online', source: 'City of Ottawa Open Data', sourceGroup: 'opendata_na',
+              azimuth: 0, road: c.name || 'Ottawa Traffic Corridor', resolution: '640x480', fps: 1,
+              feedType: 'live_image', imageUrl: `https://traffic.ottawa.ca/camera?id=${c.id}`,
+              portalUrl: 'https://traffic.ottawa.ca/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) naSources.push(`Ottawa Open Data (${n})`);
+          pushHealth(naHealth, 'ottawa_opendata', 'Ottawa ON Traffic Cameras (Open Data)', 'opendata_na', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(naHealth, 'ottawa_opendata', 'Ottawa ON Traffic Cameras (Open Data)', 'opendata_na', 'offline', 0, s);
+        }
+      })(),
+      (async () => {
+        const s = tNow();
+        try {
+          const u = 'https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/TripCheck_Cameras/FeatureServer/0/query?where=1%3D1&outFields=attributes_cameraId,attributes_title,attributes_route,attributes_filename,attributes_latitude,attributes_longitude&resultRecordCount=80&f=geojson';
+          const res = await fetch(u, { signal: AbortSignal.timeout(5500) });
+          if (!res.ok) throw new Error(res.status);
+          const json = await res.json();
+          let n = 0;
+          for (const f of json?.features || []) {
+            const p = f?.properties || {};
+            const img = p.attributes_filename ? encodeURI(String(p.attributes_filename)) : null;
+            const lat = Number(p.attributes_latitude ?? f?.geometry?.coordinates?.[1]);
+            const lon = Number(p.attributes_longitude ?? f?.geometry?.coordinates?.[0]);
+            if (!img || Number.isNaN(lat) || Number.isNaN(lon)) continue;
+            naItems.push({
+              id: `US-OR-${p.attributes_cameraId || n}`,
+              name: `Oregon TripCheck — ${p.attributes_title || 'Road Cam'}`,
+              city: (p.attributes_route || 'Oregon').trim(), region: 'Oregon', country: 'United States', iso: 'US',
+              lat, lon, cat: 1, category: 'highway',
+              status: 'online', source: 'ODOT TripCheck (ArcGIS Hub)', sourceGroup: 'opendata_na',
+              azimuth: 0, road: (p.attributes_route || '').trim(), resolution: '640x480', fps: 1,
+              feedType: 'live_image', imageUrl: img,
+              portalUrl: 'https://tripcheck.com/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) naSources.push(`Oregon ArcGIS (${n})`);
+          pushHealth(naHealth, 'oregon_arcgis', 'Oregon DOT TripCheck (ArcGIS Hub)', 'opendata_na', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(naHealth, 'oregon_arcgis', 'Oregon DOT TripCheck (ArcGIS Hub)', 'opendata_na', 'offline', 0, s);
+        }
+      })(),
+      (async () => {
+        const s = tNow();
+        try {
+          const u = 'https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Traffic_Cameras_View/FeatureServer/0/query?where=1%3D1&outFields=device_id,Desc_,Route,ImageURL,REGION,latitude,longitude&resultRecordCount=80&f=geojson';
+          const res = await fetch(u, { signal: AbortSignal.timeout(5500) });
+          if (!res.ok) throw new Error(res.status);
+          const json = await res.json();
+          let n = 0;
+          for (const f of json?.features || []) {
+            const p = f?.properties || {};
+            const img = p.ImageURL;
+            const lat = Number(p.latitude ?? f?.geometry?.coordinates?.[1]);
+            const lon = Number(p.longitude ?? f?.geometry?.coordinates?.[0]);
+            if (!img || Number.isNaN(lat) || Number.isNaN(lon)) continue;
+            naItems.push({
+              id: `US-IA-${p.device_id || n}`,
+              name: `Iowa DOT 511 — ${p.Desc_ || 'Highway Cam'}`,
+              city: p.REGION || 'Iowa', region: 'Iowa', country: 'United States', iso: 'US',
+              lat, lon, cat: 1, category: 'highway',
+              status: 'online', source: 'Iowa DOT 511 (ArcGIS Hub)', sourceGroup: 'opendata_na',
+              azimuth: 0, road: p.Route || '', resolution: '640x480', fps: 1,
+              feedType: 'live_image', imageUrl: img,
+              portalUrl: 'https://511ia.org/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) naSources.push(`Iowa 511 ArcGIS (${n})`);
+          pushHealth(naHealth, 'iowa_arcgis', 'Iowa DOT 511 (ArcGIS Hub)', 'opendata_na', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(naHealth, 'iowa_arcgis', 'Iowa DOT 511 (ArcGIS Hub)', 'opendata_na', 'offline', 0, s);
+        }
+      })(),
+    ];
+
+    // 6. Priority #4 Open Data International (London TfL JamCams MP4+JPG, Hong Kong TD UTF-16LE TSV)
+    const intlItems = [];
+    const intlSources = [];
+    const intlHealth = [];
+    const intlTasks = [
+      (async () => {
+        const s = tNow();
+        try {
+          const res = await fetch('https://api.tfl.gov.uk/Place/Type/JamCam', { signal: AbortSignal.timeout(6000) });
+          if (!res.ok) throw new Error(res.status);
+          const arr = await res.json();
+          const avail = (arr || []).filter(p => {
+            const props = p?.additionalProperties || [];
+            return props.some(x => x.key === 'available' && x.value === 'true') && props.some(x => x.key === 'imageUrl');
+          });
+          const step = Math.max(1, Math.floor(avail.length / 200));
+          let n = 0;
+          for (let i = 0; i < avail.length && n < 200; i += step) {
+            const p = avail[i];
+            const propMap = {};
+            for (const x of p.additionalProperties || []) propMap[x.key] = x.value;
+            intlItems.push({
+              id: `GB-TFL-${p.id.replace(/[^A-Za-z0-9._-]/g, '')}`,
+              name: `London TfL — ${p.commonName || p.id}`,
+              city: 'London', region: 'Greater London', country: 'United Kingdom', iso: 'GB',
+              lat: Number(p.lat), lon: Number(p.lon), cat: 0, category: 'traffic',
+              status: 'online', source: 'TfL Open Data (LIVE MP4)', sourceGroup: 'opendata_intl',
+              azimuth: 0, road: p.commonName || 'London Arterial', resolution: '352x288', fps: 10,
+              feedType: propMap.videoUrl ? 'mp4' : 'live_image',
+              mp4Url: propMap.videoUrl || undefined,
+              imageUrl: propMap.imageUrl,
+              portalUrl: 'https://tfl.gov.uk/traffic/status/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) intlSources.push(`London TfL (${n} MP4/JPG)`);
+          pushHealth(intlHealth, 'tfl_jamcams', 'London TfL JamCams (Open Data MP4+JPG)', 'opendata_intl', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(intlHealth, 'tfl_jamcams', 'London TfL JamCams (Open Data MP4+JPG)', 'opendata_intl', 'offline', 0, s);
+        }
+      })(),
+      (async () => {
+        const s = tNow();
+        try {
+          const res = await fetch('https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.csv', { signal: AbortSignal.timeout(6000) });
+          if (!res.ok) throw new Error(res.status);
+          const buf = new Uint8Array(await res.arrayBuffer());
+          const hasUtf16Bom = buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe;
+          const text = new TextDecoder(hasUtf16Bom ? 'utf-16le' : 'utf-8').decode(hasUtf16Bom ? buf.subarray(2) : buf);
+          const lines = text.trim().split(/\r?\n/).slice(1);
+          const step = Math.max(1, Math.floor(lines.length / 140));
+          let n = 0;
+          for (let i = 0; i < lines.length && n < 140; i += step) {
+            const cols = lines[i].split('\t');
+            if (cols.length < 9) continue;
+            const [key, region, district, desc, , , latStr, lonStr, imgUrl] = cols;
+            const lat = parseFloat(latStr);
+            const lon = parseFloat(lonStr);
+            if (!key || Number.isNaN(lat) || Number.isNaN(lon) || !imgUrl?.startsWith('https://')) continue;
+            intlItems.push({
+              id: `HK-TD-${key.trim()}`,
+              name: `Hong Kong — ${(desc || key).trim()}`,
+              city: (district || region || 'Hong Kong').trim(), region: (region || 'Hong Kong').trim(), country: 'Hong Kong', iso: 'HK',
+              lat, lon, cat: 0, category: 'traffic',
+              status: 'online', source: 'HK data.gov.hk (Open Data)', sourceGroup: 'opendata_intl',
+              azimuth: 0, road: (desc || '').trim(), resolution: '640x480', fps: 1,
+              feedType: 'live_image', imageUrl: imgUrl.trim(),
+              portalUrl: 'https://data.gov.hk/', verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+            n++;
+          }
+          if (n > 0) intlSources.push(`Hong Kong TD (${n})`);
+          pushHealth(intlHealth, 'hk_opendata', 'Hong Kong TD Snapshots (data.gov.hk)', 'opendata_intl', n > 0 ? 'live' : 'degraded', n, s);
+        } catch {
+          pushHealth(intlHealth, 'hk_opendata', 'Hong Kong TD Snapshots (data.gov.hk)', 'opendata_intl', 'offline', 0, s);
+        }
+      })(),
+    ];
+
+    await Promise.allSettled([...naTasks, ...intlTasks]);
+    if (naItems.length > 0 || naHealth.length > 0) {
+      this.applyExternalLive({ cameras: naItems, activeSources: naSources, sourceGroup: 'opendata_na', health: naHealth });
+    }
+    if (intlItems.length > 0 || intlHealth.length > 0) {
+      this.applyExternalLive({ cameras: intlItems, activeSources: intlSources, sourceGroup: 'opendata_intl', health: intlHealth });
+    }
+
+    // 7. Source #2 Optional Windy Webcams API v3
+    const windyKey = (config.windyKey || (typeof process !== 'undefined' && process.env?.WINDY_API_KEY) || '').trim();
+    if (windyKey.length >= 16) {
+      const s = tNow();
+      const windyItems = [];
+      try {
+        const res = await fetch('https://api.windy.com/webcams/api/v3/webcams?limit=50&include=images,location,player', {
+          headers: { 'x-windy-api-key': windyKey },
+          signal: AbortSignal.timeout(6000),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          for (const w of json?.webcams || []) {
+            const loc = w?.location || {};
+            const img = w?.images?.current?.preview || w?.images?.current?.thumbnail;
+            if (typeof loc.latitude !== 'number' || typeof loc.longitude !== 'number' || !img) continue;
+            windyItems.push({
+              id: `WINDY-${w.webcamId}`,
+              name: w.title || `Windy Webcam ${w.webcamId}`,
+              city: loc.city || loc.region || 'Global',
+              region: loc.region || loc.country || 'Windy Network',
+              country: loc.country || 'Global',
+              iso: (loc.country_code || 'GL').toUpperCase(),
+              lat: Number(loc.latitude), lon: Number(loc.longitude), cat: 5, category: 'weather',
+              status: 'online', source: 'Windy Webcams v3 (LIVE)', sourceGroup: 'windy',
+              azimuth: 0, road: loc.city || w.title || '', resolution: '640x360', fps: 1,
+              feedType: 'live_image', imageUrl: img,
+              embedUrl: w?.player?.live?.embed || w?.player?.day?.embed || undefined,
+              portalUrl: w?.urls?.detail || 'https://www.windy.com/webcams',
+              verified: true, isLiveExternal: true, hasDirectFeed: true,
+            });
+          }
+        }
+        this.applyExternalLive({
+          cameras: windyItems,
+          activeSources: windyItems.length > 0 ? [`Windy Webcams (${windyItems.length})`] : [],
+          sourceGroup: 'windy',
+          health: [{ id: 'windy_v3', label: 'Windy Webcams API v3 (Global Aggregator)', group: 'windy', status: windyItems.length > 0 ? 'live' : 'degraded', count: windyItems.length, latencyMs: Math.max(0, tNow() - s) }],
+        });
+      } catch {
+        this.applyExternalLive({
+          cameras: [],
+          activeSources: [],
+          sourceGroup: 'windy',
+          health: [{ id: 'windy_v3', label: 'Windy Webcams API v3 (Global Aggregator)', group: 'windy', status: 'offline', count: 0, latencyMs: Math.max(0, tNow() - s) }],
+        });
+      }
+    }
+
+    const totalSynced = this.liveExternal.length;
+    return { synced: totalSynced, sources: this.stats.liveSources };
   }
 
-  applyExternalLive({ cameras = [], activeSources = [] } = {}) {
-    if (!Array.isArray(cameras) || cameras.length === 0) return;
-    const seen = new Set();
-    const deduped = [];
-    for (const c of cameras) {
-      if (!c?.id || seen.has(c.id)) continue;
-      seen.add(c.id);
-      deduped.push(c);
+  applyExternalLive({ cameras = [], activeSources = [], sourceGroup = 'default', health = [] } = {}) {
+    if (Array.isArray(cameras) && cameras.length > 0) {
+      const seenGroup = new Set();
+      const groupList = [];
+      for (const c of cameras) {
+        if (!c?.id || seenGroup.has(c.id)) continue;
+        seenGroup.add(c.id);
+        groupList.push({ ...c, sourceGroup: c.sourceGroup || sourceGroup });
+      }
+      this.externalGroups.set(sourceGroup, groupList);
     }
-    this.liveExternal = deduped;
-    this.stats.liveFeeds = this.featured.length + deduped.length;
-    this.stats.total = this.totalIndexed + deduped.length;
-    this.stats.lastLiveSync = new Date().toISOString();
     if (Array.isArray(activeSources) && activeSources.length > 0) {
-      this.stats.liveSources = activeSources;
+      this.groupSources.set(sourceGroup, activeSources);
     }
+    if (Array.isArray(health)) {
+      for (const h of health) {
+        if (h?.id) this.sourceHealth.set(h.id, h);
+      }
+    }
+
+    // Merge all external groups deduplicated by id
+    const seen = new Set();
+    const merged = [];
+    for (const list of this.externalGroups.values()) {
+      for (const c of list) {
+        if (seen.has(c.id)) continue;
+        seen.add(c.id);
+        merged.push(c);
+      }
+    }
+    this.liveExternal = merged;
+
+    const featuredDirect = this.featured.filter(f => f.hasDirectFeed || f.youtubeId || f.mp4Url || f.hlsUrl || f.imageUrl || f.embedUrl).length;
+    const allSources = [`24/7 Live Broadcasts (${this.featured.filter(c => c.sourceGroup === 'broadcast').length})`];
+    for (const arr of this.groupSources.values()) {
+      for (const s of arr) allSources.push(s);
+    }
+
+    this.stats.liveFeeds = featuredDirect + merged.length;
+    this.stats.total = this.totalIndexed + merged.length;
+    this.stats.lastLiveSync = new Date().toISOString();
+    this.stats.liveSources = allSources;
+    this.stats.sourceHealth = Array.from(this.sourceHealth.values());
   }
 
   _hydrateCamera(idx) {
@@ -784,7 +1321,7 @@ class CameraIndexEngine {
         category: CAM_CATEGORIES[f.cat],
         categoryLabel: CAM_CATEGORY_LABELS[CAM_CATEGORIES[f.cat]],
         verified: true,
-        hasDirectFeed: Boolean(f.hlsUrl || f.imageUrl || f.embedUrl),
+        hasDirectFeed: Boolean(f.hasDirectFeed || f.youtubeId || f.mp4Url || f.hlsUrl || f.imageUrl || f.embedUrl),
         isLiveExternal: Boolean(f.isLiveExternal),
       };
     }
@@ -902,7 +1439,7 @@ class CameraIndexEngine {
             category: CAM_CATEGORIES[f.cat],
             status: f.status,
             verified: true,
-            liveImage: Boolean(f.hasDirectFeed || f.hlsUrl || f.imageUrl || f.embedUrl),
+            liveImage: Boolean(f.hasDirectFeed || f.youtubeId || f.mp4Url || f.hlsUrl || f.imageUrl || f.embedUrl),
           }
         });
       }
@@ -978,7 +1515,7 @@ class CameraIndexEngine {
               category: cam.category,
               status: cam.status,
               verified: cam.verified,
-              liveImage: Boolean(cam.hasDirectFeed || cam.hlsUrl || cam.imageUrl || cam.embedUrl),
+              liveImage: Boolean(cam.hasDirectFeed || cam.youtubeId || cam.mp4Url || cam.hlsUrl || cam.imageUrl || cam.embedUrl),
             }
           });
         } else {
@@ -1050,7 +1587,7 @@ class CameraIndexEngine {
           category: cam.category,
           status: cam.status,
           verified: cam.verified,
-          liveImage: Boolean(cam.hasDirectFeed || cam.hlsUrl || cam.imageUrl || cam.embedUrl),
+          liveImage: Boolean(cam.hasDirectFeed || cam.youtubeId || cam.mp4Url || cam.hlsUrl || cam.imageUrl || cam.embedUrl),
         }
       });
     }
@@ -1167,13 +1704,57 @@ class CameraIndexEngine {
 
   getFeaturedList(region = 'all') {
     const featuredHydrated = this.featured.map((_, i) => this._hydrateCamera(i));
-    const all = [
-      ...featuredHydrated.filter(c => c.hasDirectFeed),
-      ...this.liveExternal.slice(0, 30),
-      ...featuredHydrated.filter(c => !c.hasDirectFeed),
-    ];
-    if (region === 'indonesia') return all.filter(c => c.iso === 'ID');
-    return all.slice(0, 60);
+    const broadcasts = featuredHydrated.filter(c => c.youtubeId || c.sourceGroup === 'broadcast');
+    const featuredDirectNonYt = featuredHydrated.filter(c => !c.youtubeId && c.hasDirectFeed);
+    const featuredPortals = featuredHydrated.filter(c => !c.hasDirectFeed);
+
+    if (region === 'broadcast') return broadcasts;
+
+    // Round-robin sample across each source provider so walls & lists are diverse
+    const pickRoundRobin = (items, limit = 60) => {
+      const bySource = new Map();
+      for (const c of items) {
+        const key = c.source || 'other';
+        if (!bySource.has(key)) bySource.set(key, []);
+        bySource.get(key).push(c);
+      }
+      const queues = Array.from(bySource.values());
+      const out = [];
+      let round = 0;
+      while (out.length < limit) {
+        let added = 0;
+        for (const q of queues) {
+          if (round < q.length) {
+            out.push(q[round]);
+            added++;
+            if (out.length >= limit) break;
+          }
+        }
+        if (added === 0) break;
+        round++;
+      }
+      return out;
+    };
+
+    if (region === 'opendata') {
+      const openData = this.liveExternal.filter(c => c.sourceGroup === 'opendata_na' || c.sourceGroup === 'opendata_intl');
+      return pickRoundRobin(openData, 60);
+    }
+
+    if (region === 'indonesia') {
+      return [...broadcasts, ...featuredDirectNonYt, ...featuredPortals].filter(c => c.iso === 'ID');
+    }
+
+    const externalDiverse = pickRoundRobin(this.liveExternal, 72);
+    const seen = new Set();
+    const all = [];
+    for (const c of [...broadcasts, ...featuredDirectNonYt.filter(x => x.iso === 'ID'), ...externalDiverse, ...featuredDirectNonYt, ...featuredPortals]) {
+      if (seen.has(c.id)) continue;
+      seen.add(c.id);
+      all.push(c);
+      if (all.length >= 120) break;
+    }
+    return all;
   }
 }
 

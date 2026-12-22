@@ -55,7 +55,7 @@ function getAllLiveDirectCameras() {
   const seen = new Set();
   const out = [];
   for (const c of state.featuredCameras) {
-    if (c.hasDirectFeed || c.hlsUrl || c.imageUrl || c.embedUrl) {
+    if (c.hasDirectFeed || c.youtubeId || c.mp4Url || c.hlsUrl || c.imageUrl || c.embedUrl) {
       if (!seen.has(c.id)) {
         seen.add(c.id);
         out.push(c);
@@ -325,11 +325,14 @@ function renderWatchlist() {
     `).join('');
   } else if (tab === 'cameras') {
     const liveDirect = getAllLiveDirectCameras();
-    const idPortals = state.featuredCameras.filter(c => c.iso === 'ID' && !(c.hasDirectFeed || c.hlsUrl || c.imageUrl));
-    const combined = [...liveDirect.slice(0, 14), ...idPortals.slice(0, 8)];
+    const ytCams = liveDirect.filter(c => c.youtubeId);
+    const openDataCams = liveDirect.filter(c => !c.youtubeId && (c.sourceGroup === 'opendata_na' || c.sourceGroup === 'opendata_intl'));
+    const otherDirect = liveDirect.filter(c => !c.youtubeId && c.sourceGroup !== 'opendata_na' && c.sourceGroup !== 'opendata_intl');
+    const idPortals = state.featuredCameras.filter(c => c.iso === 'ID' && !(c.hasDirectFeed || c.youtubeId || c.mp4Url || c.hlsUrl || c.imageUrl));
+    const combined = [...ytCams.slice(0, 6), ...openDataCams.slice(0, 6), ...otherDirect.slice(0, 4), ...idPortals.slice(0, 4)];
     host.innerHTML = combined.map((c) => {
-      const isDirect = Boolean(c.hasDirectFeed || c.hlsUrl || c.imageUrl || c.embedUrl);
-      const badge = c.hlsUrl ? t('tagLiveVideo') : c.imageUrl ? t('tagLivePhoto') : t('tagSatPortal');
+      const isDirect = Boolean(c.hasDirectFeed || c.youtubeId || c.mp4Url || c.hlsUrl || c.imageUrl || c.embedUrl);
+      const badge = c.youtubeId ? t('tagLive247') : c.mp4Url ? t('tagLiveMp4') : c.hlsUrl ? t('tagLiveVideo') : c.imageUrl ? t('tagLivePhoto') : t('tagSatPortal');
       const badgeColor = isDirect ? 'var(--c-ok)' : 'var(--ink-muted)';
       return `
         <button class="watch-item" data-w-type="camera" data-w-id="${c.id}" type="button">
@@ -376,34 +379,82 @@ function clearWallMonitors() {
   state.wallCleanups = [];
 }
 
-function renderCctvWall(region = 'live') {
+function renderCctvWall(region = 'broadcast') {
   clearWallMonitors();
   const grid = document.getElementById('cctv-wall-grid');
   grid.innerHTML = '';
 
   const allLive = getAllLiveDirectCameras();
   let list = [];
-  if (region === 'live') {
-    // Prioritize crisp real-time snapshot cameras (HK TD, Singapore LTA, Finland, Caltrans) + Indonesia HLS
-    const snapshots = allLive.filter(c => c.imageUrl);
-    const idHls = allLive.filter(c => !c.imageUrl && c.iso === 'ID' && c.hlsUrl);
-    list = [...snapshots, ...idHls].slice(0, 9);
+  if (region === 'broadcast') {
+    // Priority #3: 24/7 Verified YouTube / EarthCam / Volcano / Airport / NASA ISS live broadcasts
+    const yt = allLive.filter(c => c.youtubeId);
+    const idYt = yt.filter(c => c.iso === 'ID');
+    const globalYt = yt.filter(c => c.iso !== 'ID');
+    list = [...idYt.slice(0, 3), ...globalYt.slice(0, 6)];
     if (list.length < 9) {
       const ids = new Set(list.map(c => c.id));
-      for (const c of state.featuredCameras) {
+      for (const c of allLive) {
         if (!ids.has(c.id)) {
           list.push(c);
           if (list.length >= 9) break;
         }
       }
     }
+  } else if (region === 'opendata') {
+    // Priority #4: Diverse mix of Open Data city catalogs (London TfL MP4, HK TD, Austin, Calgary, Toronto, Ottawa, Oregon, Iowa)
+    const od = allLive.filter(c => c.sourceGroup === 'opendata_na' || c.sourceGroup === 'opendata_intl');
+    const bySrc = new Map();
+    for (const c of od) {
+      const k = c.source || 'od';
+      if (!bySrc.has(k)) bySrc.set(k, []);
+      bySrc.get(k).push(c);
+    }
+    const queues = Array.from(bySrc.values());
+    let round = 0;
+    while (list.length < 9 && queues.length > 0) {
+      let added = 0;
+      for (const q of queues) {
+        if (round < q.length) {
+          list.push(q[round]);
+          added++;
+          if (list.length >= 9) break;
+        }
+      }
+      if (!added) break;
+      round++;
+    }
+    if (list.length < 9) {
+      const ids = new Set(list.map(c => c.id));
+      for (const c of allLive.filter(x => x.imageUrl || x.mp4Url)) {
+        if (!ids.has(c.id)) {
+          list.push(c);
+          if (list.length >= 9) break;
+        }
+      }
+    }
+  } else if (region === 'live') {
+    // Curated mix across HLS, MP4, snapshots & Indonesia live feeds
+    const mp4 = allLive.filter(c => c.mp4Url).slice(0, 2);
+    const idHls = allLive.filter(c => c.iso === 'ID' && c.hlsUrl).slice(0, 2);
+    const yt = allLive.filter(c => c.youtubeId).slice(0, 2);
+    const snaps = allLive.filter(c => !c.youtubeId && !c.mp4Url && c.imageUrl).slice(0, 5);
+    const ids = new Set();
+    for (const c of [...yt, ...mp4, ...idHls, ...snaps]) {
+      if (!ids.has(c.id)) {
+        ids.add(c.id);
+        list.push(c);
+        if (list.length >= 9) break;
+      }
+    }
   } else if (region === 'indonesia') {
-    const idHls = state.featuredCameras.filter(c => c.iso === 'ID' && (c.hlsUrl || c.imageUrl));
-    const idOther = state.featuredCameras.filter(c => c.iso === 'ID' && !(c.hlsUrl || c.imageUrl));
-    list = [...idHls, ...idOther].slice(0, 9);
+    const idYt = allLive.filter(c => c.iso === 'ID' && c.youtubeId);
+    const idHls = allLive.filter(c => c.iso === 'ID' && !c.youtubeId && (c.hlsUrl || c.imageUrl));
+    const idOther = state.featuredCameras.filter(c => c.iso === 'ID' && !(c.youtubeId || c.hlsUrl || c.imageUrl));
+    list = [...idYt, ...idHls, ...idOther].slice(0, 9);
   } else {
     const globalLive = allLive.filter(c => c.iso !== 'ID');
-    const globalOther = state.featuredCameras.filter(c => c.iso !== 'ID' && !(c.hlsUrl || c.imageUrl));
+    const globalOther = state.featuredCameras.filter(c => c.iso !== 'ID' && !(c.youtubeId || c.mp4Url || c.hlsUrl || c.imageUrl));
     list = [...globalLive, ...globalOther].slice(0, 9);
   }
 
@@ -442,10 +493,11 @@ function closeWallDialog() {
 function renderSourcesStatus() {
   const host = document.getElementById('sources-status-list');
   const s = state.bootstrap?.liveStatus || {};
+  const health = Array.isArray(s.cameraHealth) ? s.cameraHealth : [];
   const mergedCamSources = [...(s.cameras || []), ...state.clientLiveSources.filter(x => x.includes('LTA') || x.includes('Digitraffic'))];
   const rows = [
     { name: t('srcCamIndex'), status: t('srcNodes', { n: fmtNum((state.bootstrap?.counts.camerasTotal || 215464) + state.clientLiveMap.size) }), ok: true },
-    { name: t('srcCamLive'), status: mergedCamSources.length ? mergedCamSources.join(', ') : t('srcBrowserReady'), ok: true },
+    { name: t('srcCamLive'), status: `${mergedCamSources.length} active feeds`, ok: true },
     { name: t('srcOpenSky'), status: s.aviation === 'opensky_live' ? t('srcLiveConnected') : t('srcKinematicHybrid'), ok: s.aviation === 'opensky_live' },
     { name: t('srcMaritime'), status: s.maritime === 'digitraffic_live_hybrid' ? t('srcBalticHybrid') : t('srcGlobalHybrid'), ok: true },
     { name: t('srcUsgs'), status: s.usgs === 'live' ? t('srcLiveConnected') : t('srcOfflineFallback'), ok: s.usgs === 'live' },
@@ -453,12 +505,29 @@ function renderSourcesStatus() {
     { name: t('srcFirms'), status: s.firms === 'nasa_firms_live' ? t('srcFirmsLiveKey') : s.firms === 'eonet_live_hybrid' ? t('srcEonetHybrid') : t('srcViirsModel'), ok: s.firms === 'nasa_firms_live' },
   ];
 
+  const healthHtml = health.length > 0 ? `
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);font-size:11px;font-weight:600;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.04em;">
+      ${t('srcOpenDataCatalogs')} (${health.length})
+    </div>
+    ${health.map(h => {
+      const ok = h.status === 'live';
+      const badgeCls = ok ? 'tag-vessel' : h.status === 'key_required' ? 'tag-info' : 'tag-warn';
+      const text = ok ? `${h.count} · ${h.latencyMs}ms` : h.status === 'key_required' ? 'API Key' : h.status.toUpperCase();
+      return `
+        <div class="source-row">
+          <span style="font-size:12px;">${h.label}</span>
+          <span class="pill-tag ${badgeCls}">${text}</span>
+        </div>
+      `;
+    }).join('')}
+  ` : '';
+
   host.innerHTML = rows.map(r => `
     <div class="source-row">
       <span>${r.name}</span>
       <span class="pill-tag ${r.ok ? 'tag-vessel' : 'tag-info'}">${r.status}</span>
     </div>
-  `).join('');
+  `).join('') + healthHtml;
 }
 
 // === OMNIBOX SEARCH ===
@@ -688,7 +757,7 @@ function bindUIControls() {
       const wallDlg = document.getElementById('cctv-wall-dialog');
       if (wallDlg.open) {
         const activeWallBtn = wallDlg.querySelector('[data-wall-region].is-active');
-        renderCctvWall(activeWallBtn?.dataset.wallRegion || 'live');
+        renderCctvWall(activeWallBtn?.dataset.wallRegion || 'broadcast');
       }
       const settingsDlg = document.getElementById('settings-dialog');
       if (settingsDlg.open) renderSourcesStatus();
@@ -742,9 +811,9 @@ function bindUIControls() {
   document.getElementById('btn-cctv-wall').addEventListener('click', () => {
     wallDialog.showModal();
     wallDialog.querySelectorAll('[data-wall-region]').forEach(b => {
-      b.classList.toggle('is-active', b.dataset.wallRegion === 'live');
+      b.classList.toggle('is-active', b.dataset.wallRegion === 'broadcast');
     });
-    renderCctvWall('live');
+    renderCctvWall('broadcast');
   });
   document.getElementById('btn-close-wall').addEventListener('click', closeWallDialog);
   wallDialog.addEventListener('cancel', () => clearWallMonitors());
@@ -823,6 +892,7 @@ function bindUIControls() {
       firmsKey: document.getElementById('input-firms-key').value,
       openskyUser: document.getElementById('input-opensky-user').value,
       openskyPass: document.getElementById('input-opensky-pass').value,
+      windyKey: document.getElementById('input-windy-key')?.value || '',
     });
     btn.disabled = false;
     settingsDialog.close();

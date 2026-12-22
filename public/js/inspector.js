@@ -65,12 +65,16 @@ export class InspectorController {
 
   showCamera(cam) {
     this.lastRender = { kind: 'camera', data: cam };
-    const hasDirect = Boolean(cam.hasDirectFeed || cam.hlsUrl || cam.imageUrl || cam.embedUrl);
-    const badgeText = cam.hlsUrl
-      ? t('badgeCamHls')
-      : cam.imageUrl
-        ? t('badgeCamSnap')
-        : t('badgeCamIndexed');
+    const hasDirect = Boolean(cam.hasDirectFeed || cam.youtubeId || cam.mp4Url || cam.hlsUrl || cam.imageUrl || cam.embedUrl);
+    const badgeText = cam.youtubeId
+      ? t('badgeCamYoutube')
+      : cam.mp4Url
+        ? t('badgeCamMp4')
+        : cam.hlsUrl
+          ? t('badgeCamHls')
+          : cam.imageUrl
+            ? t('badgeCamSnap')
+            : t('badgeCamIndexed');
     const badgeClass = hasDirect ? 'tag-vessel' : 'tag-camera';
 
     this.open(badgeText, badgeClass, cam.name);

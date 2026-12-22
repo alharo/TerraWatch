@@ -102,7 +102,22 @@ export function mountCameraMonitor(containerEl, cam, opts = {}) {
     });
   };
 
-  // Mode 1: Live HLS Video Stream (.m3u8)
+  // Mode 1: 24/7 Public Live Broadcast (YouTube / EarthCam / NASA / Volcano / Airport)
+  if (cam.youtubeId) {
+    mountLiveYouTube(containerEl, cam, registerCleanup, isWall);
+    return cleanupAll;
+  }
+
+  // Mode 2: Live MP4 Video Loop (e.g. London TfL JamCams)
+  if (cam.mp4Url) {
+    mountLiveMp4(containerEl, cam, registerCleanup, isWall, () => {
+      opts._triedImage = false;
+      mountFallback(t('monPhotoUnresponsive'), true);
+    });
+    return cleanupAll;
+  }
+
+  // Mode 3: Live HLS Video Stream (.m3u8)
   if (cam.hlsUrl) {
     mountLiveHls(containerEl, cam, registerCleanup, isWall, () => {
       opts._triedImage = false;
@@ -111,7 +126,7 @@ export function mountCameraMonitor(containerEl, cam, opts = {}) {
     return cleanupAll;
   }
 
-  // Mode 2: Live Photographic Traffic Snapshot (auto-refresh)
+  // Mode 4: Live Photographic Traffic Snapshot (auto-refresh)
   if (cam.imageUrl) {
     mountLiveSnapshot(containerEl, cam, registerCleanup, () => {
       mountSatelliteOpticalView(containerEl, cam, {
@@ -124,7 +139,7 @@ export function mountCameraMonitor(containerEl, cam, opts = {}) {
     return cleanupAll;
   }
 
-  // Mode 3: Indexed Node without open direct stream -> Real ESRI Satellite Z17 aerial view
+  // Mode 5: Indexed Node without open direct stream -> Real ESRI Satellite Z17 aerial view
   mountSatelliteOpticalView(containerEl, cam, {
     note: isWall ? t('monStreamRestrictedWall') : t('monStreamRestricted'),
     allowRetry: false,
@@ -132,6 +147,95 @@ export function mountCameraMonitor(containerEl, cam, opts = {}) {
     isWall,
   });
   return cleanupAll;
+}
+
+function mountLiveYouTube(containerEl, cam, registerCleanup) {
+  const iframe = document.createElement('iframe');
+  const params = new URLSearchParams({
+    autoplay: '1',
+    mute: '1',
+    playsinline: '1',
+    rel: '0',
+    modestbranding: '1',
+  });
+  iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cam.youtubeId)}?${params}`;
+  iframe.title = cam.name;
+  iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  iframe.allowFullscreen = true;
+  iframe.loading = 'lazy';
+  iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+  containerEl.appendChild(iframe);
+
+  appendBadgeOverlays(containerEl, cam, t('monLiveYoutube'), 'cam-pill-live', cam.resolution || '24/7 LIVE');
+
+  registerCleanup(() => {
+    iframe.src = 'about:blank';
+  });
+}
+
+function mountLiveMp4(containerEl, cam, registerCleanup, isWall, onFail) {
+  let playing = false;
+  let settled = false;
+  let reloadTimer = null;
+
+  const video = document.createElement('video');
+  video.muted = true;
+  video.autoplay = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.controls = !isWall;
+  containerEl.appendChild(video);
+
+  const overlays = appendBadgeOverlays(containerEl, cam, t('monConnectingHls'), 'cam-pill-warn', cam.resolution || 'MP4');
+
+  const markPlaying = () => {
+    if (settled && playing) return;
+    playing = true;
+    settled = true;
+    clearTimeout(watchdog);
+    const badge = overlays.top.querySelector('span');
+    if (badge) {
+      badge.className = 'cam-pill-live';
+      badge.textContent = t('monLiveMp4');
+    }
+  };
+
+  video.addEventListener('playing', markPlaying);
+  video.addEventListener('loadeddata', markPlaying);
+  video.addEventListener('error', () => {
+    if (!playing && !settled) {
+      settled = true;
+      clearTimeout(watchdog);
+      onFail();
+    }
+  });
+
+  const watchdog = setTimeout(() => {
+    if (!playing && !settled) {
+      settled = true;
+      onFail();
+    }
+  }, 7000);
+
+  video.src = cam.mp4Url;
+  video.play().catch(() => {});
+
+  // Refresh TfL JamCam MP4 loop every 90s to stay current
+  reloadTimer = setInterval(() => {
+    if (!playing) return;
+    const sep = cam.mp4Url.includes('?') ? '&' : '?';
+    video.src = `${cam.mp4Url}${sep}t=${Date.now()}`;
+    video.play().catch(() => {});
+  }, 90000);
+
+  registerCleanup(() => {
+    settled = true;
+    clearTimeout(watchdog);
+    clearInterval(reloadTimer);
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  });
 }
 
 function mountLiveHls(containerEl, cam, registerCleanup, isWall, onFail) {

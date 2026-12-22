@@ -31,6 +31,7 @@ const runtimeConfig = {
   firmsKey: process.env.NASA_FIRMS_KEY || '',
   openskyUser: process.env.OPENSKY_USER || '',
   openskyPass: process.env.OPENSKY_PASS || '',
+  windyKey: process.env.WINDY_API_KEY || '',
 };
 
 const MIME_TYPES = {
@@ -55,6 +56,15 @@ const ALLOWED_IMAGE_HOSTS = new Set([
   'cwwp2.dot.ca.gov',
   'webcams.nyctmc.org',
   's3-eu-west-1.amazonaws.com',
+  'cctv.austinmobility.io',
+  'trafficcam.calgary.ca',
+  'opendata.toronto.ca',
+  'traffic.ottawa.ca',
+  'tripcheck.com',
+  'atmsqf.iowadot.gov',
+  'imgproxy.windy.com',
+  'images-webcams.windy.com',
+  'i.ytimg.com',
 ]);
 
 // Strict allowlist for public HLS (.m3u8) live traffic streams
@@ -72,7 +82,7 @@ async function runLiveSync() {
   syncInFlight = true;
   try {
     const [camRes, aviRes, marRes, fireRes] = await Promise.allSettled([
-      cameraIndex.syncLiveFeeds(),
+      cameraIndex.syncLiveFeeds(runtimeConfig),
       aviationEngine.syncLiveOpenSky(runtimeConfig),
       maritimeEngine.syncLiveDigitraffic(),
       fireEventsEngine.syncLiveFeeds(runtimeConfig),
@@ -154,6 +164,7 @@ const server = http.createServer(async (req, res) => {
         lastGlobalSync,
         hasFirmsKey: Boolean(runtimeConfig.firmsKey),
         hasOpenSkyAuth: Boolean(runtimeConfig.openskyUser),
+        hasWindyKey: Boolean(runtimeConfig.windyKey),
         counts: {
           camerasTotal: cameraIndex.stats.total,
           camerasIndonesia: cameraIndex.stats.indonesia,
@@ -173,13 +184,14 @@ const server = http.createServer(async (req, res) => {
         },
         liveStatus: {
           cameras: cameraIndex.stats.liveSources,
+          cameraHealth: cameraIndex.stats.sourceHealth,
           aviation: flights.stats.liveStatus,
           maritime: vessels.stats.liveStatus,
           usgs: events.stats.sourceStatus.usgs,
           eonet: events.stats.sourceStatus.eonet,
           firms: fires.stats.liveStatus,
         },
-        featuredCameras: cameraIndex.getFeaturedList('all').slice(0, 50),
+        featuredCameras: cameraIndex.getFeaturedList('all').slice(0, 120),
         maritimeWatchlist: maritimeEngine.getWatchlist(18),
       });
     }
@@ -306,6 +318,7 @@ const server = http.createServer(async (req, res) => {
       if (typeof body.firmsKey === 'string') runtimeConfig.firmsKey = body.firmsKey.trim();
       if (typeof body.openskyUser === 'string') runtimeConfig.openskyUser = body.openskyUser.trim();
       if (typeof body.openskyPass === 'string') runtimeConfig.openskyPass = body.openskyPass.trim();
+      if (typeof body.windyKey === 'string') runtimeConfig.windyKey = body.windyKey.trim();
       const summary = await runLiveSync();
       return sendJson(res, 200, { ok: true, summary });
     }

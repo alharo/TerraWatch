@@ -314,8 +314,10 @@
       <div class="dialog-title-row">
         <h2 id="wall-dialog-title" data-i18n="wallTitle">Public Multi-CCTV Monitoring Wall</h2>
         <div class="seg-group" role="group" aria-label="CCTV wall region filter">
-          <button class="seg-btn is-active" data-wall-region="live" data-i18n="wallLive" type="button">Live Feeds</button>
+          <button class="seg-btn is-active" data-wall-region="broadcast" data-i18n="wallBroadcast" type="button">24/7 Broadcasts</button>
+          <button class="seg-btn" data-wall-region="opendata" data-i18n="wallOpenData" type="button">Open Data</button>
           <button class="seg-btn" data-wall-region="indonesia" data-i18n="wallIndonesia" type="button">Indonesia</button>
+          <button class="seg-btn" data-wall-region="live" data-i18n="wallLive" type="button">Live Feeds</button>
           <button class="seg-btn" data-wall-region="global" data-i18n="wallGlobal" type="button">Global</button>
         </div>
       </div>
@@ -349,6 +351,12 @@
             <label for="input-opensky-pass" data-i18n="openskyPass">OpenSky Password (Optional)</label>
             <input id="input-opensky-pass" type="password" placeholder="OpenSky password" data-i18n-placeholder="openskyPassPh" autocomplete="off" />
           </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-windy-key" data-i18n="windyLabel">Windy Webcams API v3 Key (Optional — adds global weather &amp; city webcams)</label>
+          <input id="input-windy-key" type="password" placeholder="Enter free key from api.windy.com/webcams" data-i18n-placeholder="windyPlaceholder" autocomplete="off" />
+          <span class="field-hint" data-i18n="windyHint">Unlock thousands of public weather, beach &amp; mountain webcams across 190+ countries.</span>
         </div>
 
         <div class="form-actions">

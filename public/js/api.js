@@ -3,7 +3,7 @@
  * ---------------------------
  * Supports two runtime modes seamlessly:
  * 1. Local Node.js server mode (`npm start`) — queries /api/* directly.
- * 2. Cloudflare Pages edge mode (`terrawatch.pages.dev`) — detected when
+ * 2. Cloudflare Pages edge mode (`terrawatch-b8p.pages.dev`) — detected when
  *    /api/bootstrap returns `{ mode: 'cloudflare_edge' }`. Loads the shared
  *    isomorphic engines from /js/engines/*.mjs in browser memory (<5 ms queries,
  *    0 Worker CPU) and hydrates them from /api/edge/feed?source=... relays.
@@ -19,6 +19,7 @@ const edgeState = {
   lastGlobalSync: null,
   hasFirmsKey: false,
   hasOpenSkyAuth: false,
+  hasWindyKey: false,
 };
 
 async function fetchJson(url, options = {}) {
@@ -64,6 +65,7 @@ function buildEdgeBootstrap(engines) {
     lastGlobalSync: edgeState.lastGlobalSync,
     hasFirmsKey: edgeState.hasFirmsKey,
     hasOpenSkyAuth: edgeState.hasOpenSkyAuth,
+    hasWindyKey: edgeState.hasWindyKey,
     counts: {
       camerasTotal: cameraIndex.stats.total,
       camerasIndonesia: cameraIndex.stats.indonesia,
@@ -83,13 +85,14 @@ function buildEdgeBootstrap(engines) {
     },
     liveStatus: {
       cameras: cameraIndex.stats.liveSources,
+      cameraHealth: cameraIndex.stats.sourceHealth,
       aviation: flights.stats.liveStatus,
       maritime: vessels.stats.liveStatus,
       usgs: events.stats.sourceStatus.usgs,
       eonet: events.stats.sourceStatus.eonet,
       firms: fires.stats.liveStatus,
     },
-    featuredCameras: cameraIndex.getFeaturedList('all').slice(0, 50),
+    featuredCameras: cameraIndex.getFeaturedList('all').slice(0, 120),
     maritimeWatchlist: maritimeEngine.getWatchlist(18),
   };
 }
@@ -109,18 +112,31 @@ async function syncEdgeFeeds(config = {}) {
   const engines = await ensureEdgeEngines();
   const hasAviCreds = Boolean(config.openskyUser && config.openskyPass);
   const hasFirmsKey = Boolean(config.firmsKey && config.firmsKey.trim().length >= 16);
+  const hasWindyKey = Boolean(config.windyKey && config.windyKey.trim().length >= 16);
   if (hasFirmsKey) edgeState.hasFirmsKey = true;
   if (hasAviCreds) edgeState.hasOpenSkyAuth = true;
+  if (hasWindyKey) edgeState.hasWindyKey = true;
 
-  const [camRes, aviRes, marRes, evtRes] = await Promise.allSettled([
+  const tasks = [
     fetchEdgeFeed('cameras'),
+    fetchEdgeFeed('cameras_opendata_na'),
+    fetchEdgeFeed('cameras_opendata_intl'),
     fetchEdgeFeed('aviation', hasAviCreds ? { openskyUser: config.openskyUser.trim(), openskyPass: config.openskyPass.trim() } : null),
     fetchEdgeFeed('maritime'),
     fetchEdgeFeed('events', hasFirmsKey ? { firmsKey: config.firmsKey.trim() } : null),
-  ]);
+  ];
+  const shouldFetchWindy = hasWindyKey || edgeState.hasWindyKey;
+  if (shouldFetchWindy) {
+    tasks.push(fetchEdgeFeed('cameras_windy', hasWindyKey ? { windyKey: config.windyKey.trim() } : null));
+  }
 
-  if (camRes.status === 'fulfilled' && camRes.value) {
-    engines.cameraIndex.applyExternalLive(camRes.value);
+  const results = await Promise.allSettled(tasks);
+  const [camDotRes, camNaRes, camIntlRes, aviRes, marRes, evtRes, camWindyRes] = results;
+
+  for (const r of [camDotRes, camNaRes, camIntlRes, camWindyRes]) {
+    if (r && r.status === 'fulfilled' && r.value) {
+      engines.cameraIndex.applyExternalLive(r.value);
+    }
   }
   if (aviRes.status === 'fulfilled' && aviRes.value) {
     engines.aviationEngine.applyExternalLive(aviRes.value);
@@ -137,7 +153,13 @@ async function syncEdgeFeeds(config = {}) {
     ok: true,
     summary: {
       syncedAt: edgeState.lastGlobalSync,
-      cameras: camRes.status === 'fulfilled' ? { synced: camRes.value?.cameras?.length || 0 } : { synced: 0 },
+      cameras: {
+        synced: engines.cameraIndex.liveExternal.length,
+        dot: camDotRes.status === 'fulfilled' ? camDotRes.value?.cameras?.length || 0 : 0,
+        openDataNA: camNaRes.status === 'fulfilled' ? camNaRes.value?.cameras?.length || 0 : 0,
+        openDataIntl: camIntlRes.status === 'fulfilled' ? camIntlRes.value?.cameras?.length || 0 : 0,
+        windy: camWindyRes && camWindyRes.status === 'fulfilled' ? camWindyRes.value?.cameras?.length || 0 : 0,
+      },
       aviation: aviRes.status === 'fulfilled' ? { synced: aviRes.value?.flights?.length || 0 } : { synced: 0 },
       maritime: marRes.status === 'fulfilled' ? { synced: marRes.value?.vessels?.length || 0 } : { synced: 0 },
       firesEvents: evtRes.status === 'fulfilled' ? {
@@ -164,6 +186,7 @@ export const api = {
       edgeState.enabled = true;
       edgeState.hasFirmsKey = Boolean(res.hasFirmsKey);
       edgeState.hasOpenSkyAuth = Boolean(res.hasOpenSkyAuth);
+      edgeState.hasWindyKey = Boolean(res.hasWindyKey);
       const engines = await ensureEdgeEngines();
       return buildEdgeBootstrap(engines);
     }
