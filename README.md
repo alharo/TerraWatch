@@ -1,6 +1,6 @@
 # TerraWatch — Global OSINT Interactive World Map
 
-Live production deployment: **https://terrawatch.pages.dev**
+Live production deployment: **https://terrawatch-b8p.pages.dev**
 
 A web-based Global OSINT Interactive World Map combining **215,464+ public & traffic CCTV cameras worldwide (12,866+ in Indonesia)**, **real-time ADS-B flight tracking & AIS maritime tracking (with OFAC/EU/UK sanctioned vessels, AIS-Dark ghost ships, and spoofing detection)**, **satellite wildfire hotspots (NASA FIRMS VIIRS/MODIS)**, and **global OSINT events (USGS Earthquakes, NASA EONET v3, regional advisories)** in 6 languages (`en`, `zh`, `hi`, `es`, `ar` RTL, `id`).
 
