@@ -1,0 +1,16 @@
+{
+  "name": "terrawatch-osint",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Global OSINT Interactive World Map — 215,000+ Public CCTV, Real-Time ADS-B Flights, AIS Maritime Sanctions & Dark Ships, Satellite Fires & Global Events",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "dev": "node --watch server/server.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.18",
+    "maplibre-gl": "^5.3.0"
+  }
+}

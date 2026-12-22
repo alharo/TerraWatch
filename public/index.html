@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraWatch — Global OSINT Interactive World Map</title>
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/layout.css" />
+  <link rel="stylesheet" href="/styles/components.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP OPERATIONAL COMMAND BAR -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="btn-toggle-rail" class="icon-btn" type="button" title="Toggle Layer Panel" data-i18n-title="toggleRailTitle" aria-label="Toggle Layer Panel" data-i18n-aria="toggleRailTitle" aria-expanded="true"></button>
+        <a href="#global" id="brand-home" class="brand" aria-label="TerraWatch Home" data-i18n-aria="brandHomeAria">
+          <span class="brand-mark" id="brand-mark-slot"></span>
+          <span class="brand-text">
+            <span class="brand-name">TerraWatch</span>
+            <span class="brand-sep"></span>
+            <span class="brand-scope" data-i18n="brandScope">Geospatial OSINT</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="topbar-center">
+        <div class="omnibox" id="omnibox">
+          <span class="omnibox-icon" id="search-icon-slot"></span>
+          <input
+            id="omnibox-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search 215,000+ CCTV (Jakarta, HK, LA, Tol), flights, sanctioned/AIS ships, quakes..."
+            data-i18n-placeholder="searchPlaceholder"
+            aria-label="Global OSINT search"
+            data-i18n-aria="searchAria"
+          />
+          <kbd class="omnibox-kbd">/</kbd>
+          <div id="omnibox-results" class="omnibox-dropdown" role="listbox" hidden></div>
+        </div>
+
+        <nav class="region-bar" aria-label="Quick Region Focus">
+          <button class="region-pill is-active" data-region="indonesia" data-i18n="regionIndonesia" type="button">Indonesia</button>
+          <button class="region-pill" data-region="global" data-i18n="regionGlobal" type="button">Global</button>
+          <button class="region-pill" data-region="jakarta" data-i18n="regionJakarta" type="button">Jakarta</button>
+          <button class="region-pill" data-region="malacca" data-i18n="regionMalacca" type="button">Malacca</button>
+          <button class="region-pill" data-region="redsea" data-i18n="regionRedSea" type="button">Red Sea</button>
+          <button class="region-pill" data-region="europe" data-i18n="regionEurope" type="button">Europe</button>
+          <button class="region-pill" data-region="namerica" data-i18n="regionNAmerica" type="button">Americas</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-cctv-wall" class="action-btn" type="button" title="Open Multi-CCTV Monitoring Wall" data-i18n-title="btnCctvWallTitle">
+          <span class="btn-icon" id="wall-icon-slot"></span>
+          <span class="btn-label" data-i18n="btnCctvWall">CCTV Wall</span>
+        </button>
+
+        <button id="btn-sweep-mode" class="action-btn" type="button" title="Click anywhere on the map to scan nearby CCTV, flights, ships & fires" data-i18n-title="btnSweepTitle">
+          <span class="btn-icon" id="sweep-icon-slot"></span>
+          <span class="btn-label" data-i18n="btnSweep">Radius Sweep</span>
+        </button>
+
+        <select id="select-lang" class="lang-select" aria-label="Select Language" data-i18n-aria="selectLangAria" title="Language / Bahasa / 语言">
+          <option value="en" selected>EN · English</option>
+          <option value="zh">中文 · Mandarin</option>
+          <option value="hi">हिन्दी · Hindi</option>
+          <option value="es">ES · Español</option>
+          <option value="ar">العربية · Arabic</option>
+          <option value="id">ID · Indonesia</option>
+        </select>
+
+        <div class="sync-cluster">
+          <button id="btn-sync-now" class="status-chip" type="button" title="Re-sync live feeds (OpenSky, USGS, EONET, LTA, Digitraffic)" data-i18n-title="syncTitle">
+            <span class="live-dot" id="sync-dot"></span>
+            <span id="sync-label">LIVE</span>
+          </button>
+          <button id="btn-settings" class="icon-btn" type="button" title="Data Sources & API Keys" data-i18n-title="settingsTitle" aria-label="Data Sources & API Keys" data-i18n-aria="settingsTitle"></button>
+        </div>
+
+        <div class="clock-readout" title="Operational Local & UTC Time" data-i18n-title="clockTitle">
+          <span id="clock-local" class="mono-num">--:--:-- LOCAL</span>
+          <span id="clock-utc" class="mono-num clock-sub">--:-- UTC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- FULL-BLEED INTERACTIVE MAP CANVAS -->
+      <div id="map" class="map-canvas" role="application" aria-label="Interactive OSINT World Map"></div>
+
+      <!-- SWEEP MODE BANNER -->
+      <div id="sweep-banner" class="floating-banner" hidden>
+        <span class="banner-icon" id="banner-sweep-icon"></span>
+        <span data-i18n="sweepBanner">Proximity Sweep Active — Click anywhere on the map to correlate CCTV, flights, vessels &amp; fires (100 km radius)</span>
+        <button id="btn-cancel-sweep" class="ghost-btn-sm" data-i18n="cancelEsc" type="button">Cancel (Esc)</button>
+      </div>
+
+      <!-- LEFT COLLAPSIBLE INTELLIGENCE & LAYER RAIL -->
+      <aside id="left-rail" class="left-rail" aria-label="Layer Controls and Watchlist">
+        <!-- COMPACT LIVE TELEMETRY STRIP -->
+        <section class="telemetry-strip" aria-label="Coverage Summary">
+          <div class="tele-cell">
+            <span class="tele-val mono-num" id="stat-cameras">215,464</span>
+            <span class="tele-lbl" data-i18n="statCamerasGlobal">Global CCTV</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-val mono-num accent-cyan" id="stat-cameras-id">12,866</span>
+            <span class="tele-lbl" data-i18n="statCamerasId">Indonesia CCTV</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-val mono-num accent-crimson" id="stat-maritime-alerts">63</span>
+            <span class="tele-lbl" data-i18n="statMaritimeAlerts">Sanctioned / AIS Off</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-val mono-num accent-fire" id="stat-fires">1,370</span>
+            <span class="tele-lbl" data-i18n="statFires">Satellite Fires</span>
+          </div>
+        </section>
+
+        <!-- LAYER CONTROLS -->
+        <div class="rail-scroll">
+          <section class="rail-section">
+            <div class="section-head">
+              <h2 data-i18n="layersHeading">Geospatial Layers</h2>
+              <button id="btn-reset-layers" class="text-btn" data-i18n="reset" type="button">Reset</button>
+            </div>
+
+            <!-- LAYER 1: PUBLIC CCTV / CAMERAS -->
+            <div class="layer-block" data-layer="cameras">
+              <div class="layer-row">
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-cameras" checked />
+                  <span class="swatch swatch-camera"></span>
+                  <span class="layer-title" data-i18n="layerCameras">Public Cameras &amp; CCTV</span>
+                </label>
+                <span class="layer-count mono-num" id="count-cameras">215,464</span>
+              </div>
+              <div class="layer-subcontrols" id="sub-cameras">
+                <div class="seg-group" role="group" aria-label="CCTV region filter">
+                  <button class="seg-btn is-active" data-cam-filter="all" data-i18n="all" type="button">All</button>
+                  <button class="seg-btn" data-cam-filter="indonesia" data-i18n="regionIndonesia" type="button">Indonesia</button>
+                  <button class="seg-btn" data-cam-filter="live" data-i18n="verified" type="button">Verified</button>
+                </div>
+                <div class="inline-row">
+                  <select id="select-cam-cat" class="compact-select" aria-label="CCTV category">
+                    <option value="all" data-i18n="camCatAll">All camera categories</option>
+                    <option value="traffic" data-i18n="camCat_traffic">Traffic CCTV (ATCS)</option>
+                    <option value="highway" data-i18n="camCat_highway">Highway &amp; Toll Corridor</option>
+                    <option value="port" data-i18n="camCat_port">Port &amp; Maritime</option>
+                    <option value="airport" data-i18n="camCat_airport">Airport &amp; Aviation</option>
+                    <option value="city" data-i18n="camCat_city">Public / City</option>
+                    <option value="weather" data-i18n="camCat_weather">Weather &amp; Volcano</option>
+                  </select>
+                  <button id="btn-cam-heatmap" class="mini-toggle" type="button" data-i18n="heat" data-i18n-title="heatTitle" title="Toggle Camera Density Heatmap">Heat</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAYER 2: REAL-TIME FLIGHTS -->
+            <div class="layer-block" data-layer="flights">
+              <div class="layer-row">
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-flights" checked />
+                  <span class="swatch swatch-flight"></span>
+                  <span class="layer-title" data-i18n="layerFlights">Flights (ADS-B)</span>
+                </label>
+                <span class="layer-count mono-num" id="count-flights">—</span>
+              </div>
+              <div class="layer-subcontrols" id="sub-flights">
+                <div class="seg-group" role="group" aria-label="Flight filter">
+                  <button class="seg-btn is-active" data-flight-cat="all" data-i18n="all" type="button">All</button>
+                  <button class="seg-btn" data-flight-cat="commercial" data-i18n="commercial" type="button">Commercial</button>
+                  <button class="seg-btn" data-flight-cat="military" data-i18n="military" type="button">Military</button>
+                  <button class="seg-btn" data-flight-cat="emergency" data-i18n="squawk" type="button">Squawk</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAYER 3: REAL-TIME MARITIME & SANCTIONS / AIS DARK -->
+            <div class="layer-block" data-layer="vessels">
+              <div class="layer-row">
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-vessels" checked />
+                  <span class="swatch swatch-vessel"></span>
+                  <span class="layer-title" data-i18n="layerVessels">Vessels &amp; AIS</span>
+                </label>
+                <span class="layer-count mono-num" id="count-vessels">—</span>
+              </div>
+              <div class="layer-subcontrols" id="sub-vessels">
+                <div class="seg-group" role="group" aria-label="Vessel filter">
+                  <button class="seg-btn is-active" data-vessel-mode="all" data-i18n="all" type="button">All</button>
+                  <button class="seg-btn seg-danger" data-vessel-mode="sanctioned" data-i18n="sanctioned" type="button">Sanctioned</button>
+                  <button class="seg-btn seg-warn" data-vessel-mode="dark" data-i18n="aisDark" type="button">AIS Dark</button>
+                  <button class="seg-btn" data-vessel-mode="alerts" data-i18n="anomalies" type="button">Anomalies</button>
+                </div>
+                <div class="legend-inline">
+                  <span class="legend-item"><i class="dot dot-emerald"></i><span data-i18n="legendNormal">Normal</span></span>
+                  <span class="legend-item"><i class="dot dot-crimson"></i><span data-i18n="legendSanctioned">OFAC/EU Sanctioned</span></span>
+                  <span class="legend-item"><i class="dot dot-amber-ring"></i><span data-i18n="legendDark">AIS Dark</span></span>
+                  <span class="legend-item"><i class="dot dot-magenta"></i><span data-i18n="legendSpoof">Spoofing</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAYER 4: SATELLITE FIRES (NASA FIRMS) -->
+            <div class="layer-block" data-layer="fires">
+              <div class="layer-row">
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-fires" checked />
+                  <span class="swatch swatch-fire"></span>
+                  <span class="layer-title" data-i18n="layerFires">Satellite Fires (FIRMS)</span>
+                </label>
+                <span class="layer-count mono-num" id="count-fires">—</span>
+              </div>
+              <div class="layer-subcontrols" id="sub-fires">
+                <div class="seg-group" role="group" aria-label="Fire confidence filter">
+                  <button class="seg-btn is-active" data-fire-conf="all" data-i18n="all" type="button">All</button>
+                  <button class="seg-btn" data-fire-conf="high" data-i18n="highConf" type="button">High (&gt;80%)</button>
+                  <button class="seg-btn" data-fire-conf="nominal" data-i18n="nominal" type="button">Nominal</button>
+                </div>
+                <label class="slider-row">
+                  <span data-i18n="minFrp">Min. FRP (MW)</span>
+                  <input id="range-min-frp" type="range" min="0" max="150" step="10" value="0" />
+                  <span id="val-min-frp" class="mono-num">0 MW</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- LAYER 5: GLOBAL OSINT EVENTS -->
+            <div class="layer-block" data-layer="events">
+              <div class="layer-row">
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-events" checked />
+                  <span class="swatch swatch-event"></span>
+                  <span class="layer-title" data-i18n="layerEvents">Global Events &amp; Quakes</span>
+                </label>
+                <span class="layer-count mono-num" id="count-events">—</span>
+              </div>
+              <div class="layer-subcontrols" id="sub-events">
+                <select id="select-event-cat" class="compact-select" aria-label="Global event category">
+                  <option value="all" data-i18n="evtCatAll">All global events</option>
+                  <option value="earthquake" data-i18n="evtCat_earthquake">Seismic &amp; Quakes (USGS)</option>
+                  <option value="volcano" data-i18n="evtCat_volcano">Volcanic Activity</option>
+                  <option value="maritime" data-i18n="evtCat_maritime">Maritime Security</option>
+                  <option value="security" data-i18n="evtCat_security">Conflict &amp; Military</option>
+                  <option value="wildfire" data-i18n="evtCat_wildfire">Wildfires (EONET)</option>
+                  <option value="weather" data-i18n="evtCat_weather">Extreme Weather &amp; Cyclones</option>
+                  <option value="infrastructure" data-i18n="evtCat_infrastructure">GNSS Jamming &amp; Cyber</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- LIVE OPERATIONAL WATCHLIST TABS -->
+          <section class="rail-section watchlist-section">
+            <div class="watchlist-tabs" role="tablist">
+              <button class="tab-btn is-active" data-tab="events" data-i18n="tabEvents" role="tab" aria-selected="true" type="button">Events</button>
+              <button class="tab-btn" data-tab="maritime" data-i18n="tabSanctions" role="tab" aria-selected="false" type="button">Sanctions</button>
+              <button class="tab-btn" data-tab="cameras" data-i18n="tabLiveCctv" role="tab" aria-selected="false" type="button">Live CCTV</button>
+              <button class="tab-btn" data-tab="fires" data-i18n="tabFires" role="tab" aria-selected="false" type="button">Hotspots</button>
+            </div>
+            <div id="watchlist-body" class="watchlist-body" role="tabpanel"></div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- RIGHT CONTEXTUAL INSPECTOR DRAWER -->
+      <aside id="right-inspector" class="right-inspector" aria-label="Entity Detail Inspector" hidden>
+        <div class="inspector-head">
+          <div class="inspector-title-wrap">
+            <span id="inspector-badge" class="entity-badge" data-i18n="inspectorEntity">ENTITY</span>
+            <h2 id="inspector-title" class="inspector-title" data-i18n="inspectorDetail">Detail</h2>
+          </div>
+          <button id="btn-close-inspector" class="icon-btn" type="button" title="Close Inspector (Esc)" data-i18n-title="closeInspector" aria-label="Close Inspector" data-i18n-aria="closeInspector"></button>
+        </div>
+        <div id="inspector-content" class="inspector-content"></div>
+      </aside>
+
+      <!-- BOTTOM-RIGHT MAP TOOLBAR & COORDINATES HUD -->
+      <div class="map-hud-br">
+        <div class="hud-control-group" role="group" aria-label="Map Style and Projection">
+          <button class="hud-btn is-active" data-basemap="dark" data-i18n="hudDark" data-i18n-title="hudDarkTitle" type="button" title="Dark Chartroom Map">Dark</button>
+          <button class="hud-btn" data-basemap="satellite" data-i18n="hudSat" data-i18n-title="hudSatTitle" type="button" title="World Satellite Imagery">Satellite</button>
+          <button class="hud-btn" data-basemap="light" data-i18n="hudLight" data-i18n-title="hudLightTitle" type="button" title="Light Topographic Map">Light</button>
+          <span class="hud-divider"></span>
+          <button id="btn-projection" class="hud-btn" data-i18n="hudGlobe" data-i18n-title="hudProjTitle" type="button" title="Toggle 3D Globe / Mercator Flat Map">3D Globe</button>
+        </div>
+
+        <div class="hud-control-group" role="group" aria-label="Zoom Controls">
+          <button id="btn-zoom-in" class="hud-icon-btn" type="button" title="Zoom in" data-i18n-title="zoomIn" aria-label="Zoom in" data-i18n-aria="zoomIn">+</button>
+          <button id="btn-zoom-out" class="hud-icon-btn" type="button" title="Zoom out" data-i18n-title="zoomOut" aria-label="Zoom out" data-i18n-aria="zoomOut">−</button>
+          <button id="btn-reset-bearing" class="hud-icon-btn" type="button" title="Reset North" data-i18n-title="resetNorth" aria-label="Reset North" data-i18n-aria="resetNorth">N</button>
+        </div>
+
+        <div class="coords-hud mono-num">
+          <span id="hud-coords">2.1000° S, 115.5000° E</span>
+          <span class="hud-sep">·</span>
+          <span id="hud-zoom">Z 4.3</span>
+          <span class="hud-sep">·</span>
+          <span id="hud-viewport-cams">215,464 cams</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MULTI-CCTV MONITORING WALL DIALOG -->
+  <dialog id="cctv-wall-dialog" class="osint-dialog wall-dialog" aria-labelledby="wall-dialog-title">
+    <div class="dialog-header">
+      <div class="dialog-title-row">
+        <h2 id="wall-dialog-title" data-i18n="wallTitle">Public Multi-CCTV Monitoring Wall</h2>
+        <div class="seg-group" role="group" aria-label="CCTV wall region filter">
+          <button class="seg-btn is-active" data-wall-region="live" data-i18n="wallLive" type="button">Live Feeds</button>
+          <button class="seg-btn" data-wall-region="indonesia" data-i18n="wallIndonesia" type="button">Indonesia</button>
+          <button class="seg-btn" data-wall-region="global" data-i18n="wallGlobal" type="button">Global</button>
+        </div>
+      </div>
+      <button id="btn-close-wall" class="icon-btn" type="button" aria-label="Close" data-i18n-aria="close"></button>
+    </div>
+    <div id="cctv-wall-grid" class="cctv-wall-grid"></div>
+  </dialog>
+
+  <!-- DATA SOURCES & API SETTINGS DIALOG -->
+  <dialog id="settings-dialog" class="osint-dialog settings-dialog" aria-labelledby="settings-dialog-title">
+    <div class="dialog-header">
+      <h2 id="settings-dialog-title" data-i18n="settingsHeading">Live Data Sources &amp; API Configuration</h2>
+      <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Close" data-i18n-aria="close"></button>
+    </div>
+    <div class="dialog-body">
+      <div id="sources-status-list" class="sources-status-list"></div>
+
+      <form id="settings-form" class="settings-form">
+        <div class="field-group">
+          <label for="input-firms-key" data-i18n="firmsLabel">NASA FIRMS MAP_KEY (Optional — for live VIIRS 375m hotspots)</label>
+          <input id="input-firms-key" type="password" placeholder="Enter free key from firms.modaps.eosdis.nasa.gov" data-i18n-placeholder="firmsPlaceholder" autocomplete="off" />
+          <span class="field-hint" data-i18n="firmsHint">Without a key, the platform uses live NASA EONET + VIIRS/MODIS baseline hotspots.</span>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="input-opensky-user" data-i18n="openskyUser">OpenSky Username (Optional)</label>
+            <input id="input-opensky-user" type="text" placeholder="OpenSky username" data-i18n-placeholder="openskyUserPh" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label for="input-opensky-pass" data-i18n="openskyPass">OpenSky Password (Optional)</label>
+            <input id="input-opensky-pass" type="password" placeholder="OpenSky password" data-i18n-placeholder="openskyPassPh" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="btn-save-sync" class="primary-btn" data-i18n="saveAndSync" type="submit">Save &amp; Sync Live Feeds</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/vendor/maplibre-gl.js"></script>
+  <script src="/vendor/hls.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
